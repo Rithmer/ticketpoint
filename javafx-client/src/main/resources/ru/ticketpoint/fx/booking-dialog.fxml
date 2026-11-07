@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="ru.ticketpoint.fx.BookingDialogController" spacing="10"
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="ru.ticketpoint.fx.BookingDialogController" spacing="12"
       prefWidth="550" styleClass="form">
     <Label fx:id="editRules" wrapText="true" maxWidth="520"/>
     <Label text="Клиент"/>

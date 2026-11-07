@@ -13,7 +13,7 @@
 
 .masthead {
     -fx-background-color: #eeeeee;
-    -fx-padding: 12 18;
+    -fx-padding: 16 24;
     -fx-border-color: #cccccc;
     -fx-border-width: 0 0 1 0;
 }
@@ -35,12 +35,12 @@
 }
 
 .tab-content {
-    -fx-padding: 12;
+    -fx-padding: 24;
     -fx-background-color: #ffffff;
 }
 
 .button {
-    -fx-padding: 7 12;
+    -fx-padding: 8 16;
     -fx-background-radius: 3;
     -fx-border-radius: 3;
     -fx-border-color: #bcbcbc;
@@ -67,7 +67,7 @@
 }
 
 .text-field, .combo-box, .date-picker {
-    -fx-pref-height: 32;
+    -fx-pref-height: 36;
     -fx-background-radius: 3;
 }
 
@@ -78,11 +78,11 @@
 
 .table-view .column-header, .table-view .filler {
     -fx-background-color: #eeeeee;
-    -fx-pref-height: 34;
+    -fx-pref-height: 40;
 }
 
 .table-row-cell {
-    -fx-cell-size: 34;
+    -fx-cell-size: 40;
 }
 
 .table-row-cell:odd {
@@ -103,13 +103,13 @@
 }
 
 .form {
-    -fx-padding: 8;
+    -fx-padding: 16;
 }
 
 .stat-card {
     -fx-background-color: #f7f7f7;
     -fx-border-color: #dddddd;
-    -fx-padding: 16;
+    -fx-padding: 24;
 }
 
 .stat-value {
@@ -119,7 +119,7 @@
 }
 
 .status-bar {
-    -fx-padding: 8 18;
+    -fx-padding: 12 24;
     -fx-background-color: #eeeeee;
 }
 
@@ -133,4 +133,17 @@
 
 .table-row-cell:selected .table-cell {
     -fx-text-fill: white;
+}
+
+.table-cell {
+    -fx-padding: 8 12;
+}
+
+.dialog-pane {
+    -fx-padding: 16;
+}
+
+.dialog-pane > .button-bar > .container {
+    -fx-padding: 16 0 0 0;
+    -fx-spacing: 12;
 }

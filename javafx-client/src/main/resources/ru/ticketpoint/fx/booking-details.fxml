@@ -3,7 +3,7 @@
 <?import javafx.scene.layout.*?>
 <ScrollPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="ru.ticketpoint.fx.BookingDetailsController"
             fitToWidth="true" prefWidth="580" prefHeight="570">
-    <VBox spacing="10" styleClass="form">
+    <VBox spacing="12" styleClass="form">
         <Label text="Билет" styleClass="heading"/>
         <Label fx:id="ticketNumber" wrapText="true"/>
         <Label text="Статус"/>

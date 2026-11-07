@@ -4,7 +4,7 @@
 <?import javafx.geometry.Insets?>
 <BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="ru.ticketpoint.fx.MainController" styleClass="app-root">
     <top>
-        <VBox spacing="5" styleClass="masthead">
+        <VBox spacing="8" styleClass="masthead">
             <HBox spacing="12" alignment="CENTER_LEFT">
                 <Label text="Билетная касса" styleClass="brand"/>
                 <Region HBox.hgrow="ALWAYS"/>
@@ -17,7 +17,7 @@
     <center>
         <VBox fx:id="workspace" spacing="12">
             <padding>
-                <Insets top="12" right="18" bottom="10" left="18"/>
+                <Insets top="16" right="24" bottom="16" left="24"/>
             </padding>
             <TabPane fx:id="tabs" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
                 <Tab fx:id="bookingsTab" text="Бронирования"/>

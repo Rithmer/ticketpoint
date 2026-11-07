@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="ru.ticketpoint.fx.EventDialogController" spacing="10"
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="ru.ticketpoint.fx.EventDialogController" spacing="12"
       prefWidth="480" styleClass="form">
     <Label text="Название"/>
     <TextField fx:id="name"/>
-    <VBox spacing="10">
+    <VBox spacing="12">
         <Label text="Место проведения"/>
         <TextField fx:id="venue"/>
         <Label text="Дата мероприятия"/>

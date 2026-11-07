@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="ru.ticketpoint.fx.UserDialogController" spacing="10"
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="ru.ticketpoint.fx.UserDialogController" spacing="12"
       prefWidth="400" styleClass="form">
     <Label text="Логин"/>
     <TextField fx:id="login"/>
@@ -9,7 +9,7 @@
     <TextField fx:id="name"/>
     <Label text="Роль"/>
     <ComboBox fx:id="role" maxWidth="Infinity"/>
-    <VBox fx:id="credentials" spacing="10">
+    <VBox fx:id="credentials" spacing="12">
         <Label text="Временный пароль (8–128 символов)"/>
         <PasswordField fx:id="password"/>
         <Label text="Повторите пароль"/>

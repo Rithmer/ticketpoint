@@ -2,10 +2,10 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <StackPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="ru.ticketpoint.fx.LoginController" styleClass="app-root">
-    <VBox maxWidth="400" maxHeight="-Infinity" spacing="18" alignment="CENTER_LEFT" styleClass="login-card">
+    <VBox maxWidth="400" maxHeight="-Infinity" spacing="24" alignment="CENTER_LEFT" styleClass="login-card">
         <Label text="Билетная касса" styleClass="brand"/>
         <Label text="Управление билетными бронированиями" styleClass="muted" wrapText="true"/>
-        <VBox fx:id="form" spacing="10">
+        <VBox fx:id="form" spacing="12">
             <Label text="Логин"/>
             <TextField fx:id="login" promptText="Ваш логин" onAction="#signIn"/>
             <Label text="Пароль"/>
