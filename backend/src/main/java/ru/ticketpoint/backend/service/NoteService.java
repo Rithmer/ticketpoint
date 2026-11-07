@@ -42,7 +42,10 @@ public class NoteService {
         if (noteId == null) {
             n.setBooking(b);
             n.setAuthor(current.get());
-        } else ApiException.version(req.version(), n.getVersion());
+        } else {
+            assertOwnerOrAdmin(n);
+            ApiException.version(req.version(), n.getVersion());
+        }
         n.setBody(req.body().trim());
         n.setPinned(req.pinned());
         notes.saveAndFlush(n);
@@ -52,7 +55,9 @@ public class NoteService {
 
     @Transactional
     public void delete(UUID bookingId, UUID noteId) {
-        notes.delete(require(bookingId, noteId));
+        var note = require(bookingId, noteId);
+        assertOwnerOrAdmin(note);
+        notes.delete(note);
         audit.record("NOTE_DELETED", "BOOKING", bookingId, "Заметка удалена");
     }
 
@@ -60,5 +65,11 @@ public class NoteService {
         var n = notes.findByPublicId(nid).orElseThrow(ApiException::missing);
         if (!n.getBooking().getPublicId().equals(bid)) throw ApiException.missing();
         return n;
+    }
+
+    private void assertOwnerOrAdmin(BookingNote note) {
+        var actor = current.get();
+        if (!actor.getRole().equals("ADMIN") && !actor.getPublicId().equals(note.getAuthor().getPublicId()))
+            throw new ApiException(403, "Изменять, закреплять и удалять заметку может только её автор или администратор.");
     }
 }

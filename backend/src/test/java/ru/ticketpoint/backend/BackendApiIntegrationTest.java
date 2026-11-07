@@ -527,6 +527,50 @@ class BackendApiIntegrationTest {
     }
 
     @Test
+    void notesPreserveHistoryVersionsAndAuthorPermissions() throws Exception {
+        var booking = data(mvc.perform(post("/api/bookings")
+                        .header("Authorization", "Bearer " + managerToken).contentType("application/json")
+                        .content(json.writeValueAsString(bookingInput(createEvent().get("id").asString()))))
+                .andExpect(status().isCreated()).andReturn());
+        String path = "/api/bookings/" + booking.get("id").asString() + "/notes";
+        var note = data(mvc.perform(post(path).header("Authorization", "Bearer " + managerToken)
+                        .contentType("application/json").content("{\"body\":\"Первая строка\\nВторая строка\",\"pinned\":true}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.createdAt").isString())
+                .andExpect(jsonPath("$.updatedAt").isString()).andReturn());
+        String notePath = path + "/" + note.get("id").asString();
+        String otherManager = actor("MANAGER", false);
+        String update = json.writeValueAsString(Map.of("body", "Исправлено", "pinned", false,
+                "version", note.get("version").asLong()));
+        mvc.perform(put(notePath).header("Authorization", "Bearer " + otherManager)
+                .contentType("application/json").content(update)).andExpect(status().isForbidden());
+        mvc.perform(delete(notePath).header("Authorization", "Bearer " + otherManager))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(path).header("Authorization", "Bearer " + managerToken)
+                .contentType("application/json").content("{\"body\":\"   \",\"pinned\":false}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post(path).header("Authorization", "Bearer " + managerToken)
+                .contentType("application/json").content("{\"body\":\"Обычная заметка\",\"pinned\":false}"))
+                .andExpect(status().isCreated());
+        mvc.perform(get(path).header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].id").value(note.get("id").asString()))
+                .andExpect(jsonPath("$[0].pinned").value(true));
+        mvc.perform(put(notePath).header("Authorization", "Bearer " + managerToken)
+                        .contentType("application/json").content(update))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.pinned").value(false))
+                .andExpect(jsonPath("$.authorId").value(note.get("authorId").asString()))
+                .andExpect(jsonPath("$.createdAt").value(note.get("createdAt").asString()));
+        mvc.perform(put(notePath).header("Authorization", "Bearer " + managerToken)
+                .contentType("application/json").content(update)).andExpect(status().isConflict());
+        mvc.perform(delete("/api/bookings/" + UUID.randomUUID() + "/notes/" + note.get("id").asString())
+                .header("Authorization", "Bearer " + adminToken)).andExpect(status().isNotFound());
+        mvc.perform(delete(notePath).header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+        mvc.perform(get(path).header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
     void csvPreviewApplyOwnershipReplayAndUpsert() throws Exception {
         String event = createEvent().get("id").asString();
         var input = bookingInput(event);
