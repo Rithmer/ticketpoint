@@ -69,6 +69,7 @@ class DomainModelTest {
             for (BookingStatus to : BookingStatus.values()) {
                 boolean allowed = from != BookingStatus.CANCELLED
                         && !(from == BookingStatus.NEW && to == BookingStatus.PAID)
+                        && !(from == BookingStatus.CONFIRMED && to == BookingStatus.NEW)
                         && !(from == BookingStatus.PAID && to != BookingStatus.PAID && to != BookingStatus.CANCELLED);
                 assertEquals(allowed, from.canTransitionTo(to));
                 assertEquals(allowed, from.allowedTransitions().contains(to));
