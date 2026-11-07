@@ -106,7 +106,7 @@
             <form id="filters" class="filters">
                 <label
                 >Поиск<input
-                        aria-label="Поиск по журналу аудита"
+                        aria-label="Поиск бронирований"
                         name="q"
                         placeholder="Номер, клиент, мероприятие"/></label
                 ><label
@@ -141,14 +141,14 @@
                 <option value="true">Архивные</option>
             </select></label
             ><label
-            >Цена<select name="comparison">
+            >Цена<span class="price-range"><select name="comparison" aria-label="Сравнение цены">
                 <option value="eq">=</option>
                 <option value="gte">≥</option>
                 <option value="lte">≤</option>
                 <option value="gt">&gt;</option>
                 <option value="lt">&lt;</option>
             </select
-            ><input name="price" type="number" min="0" step="0.01"/></label
+            ><input name="price" aria-label="Цена" type="number" min="0" step="0.01"/></span></label
             ><label
             >Сортировка<select name="sort">
                 <option value="createdAt">Дата создания</option>
@@ -170,7 +170,7 @@
             </form>
             <div class="toolbar">
                 <button id="exportCsv" class="secondary authenticated">Выгрузить таблицу</button>
-                <div class="writer">
+                <div class="writer bulk-controls">
                     <select aria-label="Массовое действие" id="bulkAction">
                         <option value="ARCHIVE">В архив</option>
                         <option value="RESTORE">Восстановить</option>
@@ -229,6 +229,7 @@
                     создаются со статусом «Новое», цена берётся из мероприятия. После
                     проверки будут применены корректные строки.
                 </p>
+                <div class="toolbar import-controls">
                 <input aria-label="Файл таблицы для загрузки (.csv)" id="csvFile" type="file" accept=".csv,text/csv"/><select
                     id="importMode" aria-label="Режим импорта"
             >
@@ -244,6 +245,7 @@
                 <button id="applyImport" disabled>
                     Применить проверенные строки
                 </button>
+                </div>
                 <pre id="importResult"></pre>
             </details>
         </section>
@@ -283,6 +285,16 @@
                         name="q"
                         placeholder="Пользователь, событие, описание или номер запроса"
                 />
+                <label>Сортировка<select name="sort">
+                    <option value="occurredAt">Время</option>
+                    <option value="actor">Пользователь</option>
+                    <option value="eventType">Событие</option>
+                    <option value="entityType">Тип записи</option>
+                </select></label>
+                <label>Порядок<select name="direction">
+                    <option value="desc">По убыванию</option>
+                    <option value="asc">По возрастанию</option>
+                </select></label>
                 <button>Найти</button>
             </form>
             <div id="auditRows"></div>
@@ -310,22 +322,29 @@
         <div id="editorError" role="alert"></div>
     </form>
 </dialog>
-<dialog id="notesDialog">
-    <h2>История заметок</h2>
-    <div id="notesList"></div>
+<dialog id="notesDialog" aria-labelledby="notesTitle">
+    <div class="heading">
+        <h2 id="notesTitle">История заметок</h2>
+        <button id="closeNotes" type="button" class="secondary">Закрыть</button>
+    </div>
+    <p id="notesBooking" class="muted"></p>
+    <div id="notesError" role="alert"></div>
+    <div id="notesList" aria-live="polite"></div>
     <form id="noteForm" class="writer">
-        <textarea
-                aria-label="Текст заметки"
+        <h3 id="noteFormTitle">Новая заметка</h3>
+        <label>Текст заметки<textarea
+                id="noteBody"
                 name="body"
                 required
                 maxlength="4000"
-                placeholder="Новая заметка"
-        ></textarea
-        ><label><input name="pinned" type="checkbox"/>Закрепить</label
-    >
-        <button>Добавить</button>
+                placeholder="Добавьте информацию о бронировании"
+        ></textarea></label>
+        <label class="check-field"><input id="notePinned" name="pinned" type="checkbox"/>Закрепить заметку</label>
+        <div class="toolbar">
+            <button id="saveNote" type="submit">Добавить заметку</button>
+            <button id="cancelNote" type="button" class="secondary" hidden>Отменить изменение</button>
+        </div>
     </form>
-    <button id="closeNotes" class="secondary">Закрыть</button>
 </dialog>
 </body>
 </html>

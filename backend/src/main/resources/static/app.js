@@ -374,6 +374,7 @@ byId("bookingRows").onclick = async (e) => {
 
 function field(name, label, type = "text", value = "", options = null) {
     const wrapper = document.createElement("label");
+    if (type === "checkbox") wrapper.className = "check-field";
     wrapper.append(document.createTextNode(label));
     const input = document.createElement(options ? "select" : type === "textarea" ? "textarea" : "input");
     input.setAttribute("name", name);
@@ -399,7 +400,8 @@ function field(name, label, type = "text", value = "", options = null) {
             input.setAttribute("min", "0");
         }
     }
-    wrapper.append(input);
+    if (type === "checkbox") wrapper.prepend(input);
+    else wrapper.append(input);
     return wrapper.outerHTML;
 }
 
@@ -440,7 +442,7 @@ function bookingEditor(b = null, selectedEvent = null) {
     const original = b && state.events.find(e => e.id === b.eventId);
     if (original && !choices.some(e => e.id === original.id)) choices.unshift(original);
     const customerOptions = state.customers.map(c => ({value: c.id, label: c.name}));
-    const allowed = b ? (b.status === "NEW" ? ["NEW", "CONFIRMED", "CANCELLED"] : b.status === "CONFIRMED" ? ["CONFIRMED", "NEW", "PAID", "CANCELLED"] : b.status === "PAID" ? ["PAID", "CANCELLED"] : ["CANCELLED"]) : ["NEW"];
+    const allowed = b ? (b.status === "NEW" ? ["NEW", "CONFIRMED", "CANCELLED"] : b.status === "CONFIRMED" ? ["CONFIRMED", "PAID", "CANCELLED"] : b.status === "PAID" ? ["PAID", "CANCELLED"] : ["CANCELLED"]) : ["NEW"];
     const statusOptions = (buyer() ? (b?.status === "CONFIRMED" ? ["CANCELLED"] : ["NEW", "CANCELLED"].filter(v => b || v === "NEW")) : allowed).map(value => ({
         value,
         label: statuses[value]
@@ -470,6 +472,7 @@ function bookingEditor(b = null, selectedEvent = null) {
             await tab("bookings");
         });
     if (b && b.status !== "NEW") byId("editorFields").querySelector('[name="eventId"]').disabled = true;
+    byId("editorFields").querySelector('[name="description"]').maxLength = 1000;
 }
 
 byId("newBooking").onclick = async () => {
@@ -480,6 +483,13 @@ byId("newBooking").onclick = async () => {
         message(ex.message);
     }
 };
+function bulkFields() {
+    const action = byId("bulkAction").value;
+    byId("bulkStatus").hidden = action !== "SET_STATUS";
+    byId("bulkTag").hidden = !["ADD_TAG", "REMOVE_TAG"].includes(action);
+}
+byId("bulkAction").onchange = bulkFields;
+bulkFields();
 byId("bulkApply").onclick = async () => {
     const ids = [...document.querySelectorAll("[data-select]:checked")].map(
         (c) => c.dataset.select,
@@ -652,13 +662,42 @@ async function loadAnalytics() {
 }
 
 let noteBooking = null,
-    noteRows = [];
+    noteRows = [],
+    editingNote = null,
+    noteBusy = false;
+
+const canEditNote = n => write() && (admin() || n.authorId === state.tokens?.user.id);
+
+function resetNoteForm() {
+    editingNote = null;
+    byId("noteForm").reset();
+    byId("noteFormTitle").textContent = "Новая заметка";
+    byId("saveNote").textContent = "Добавить заметку";
+    byId("cancelNote").hidden = true;
+}
+
+function notePending(pending) {
+    noteBusy = pending;
+    byId("noteForm").querySelectorAll("input, textarea, button").forEach(el => el.disabled = pending);
+    byId("notesList").querySelectorAll("button").forEach(el => el.disabled = pending);
+    byId("closeNotes").disabled = pending;
+}
 
 async function openNotes(id) {
     noteBooking = id;
-    await loadNotes();
+    resetNoteForm();
+    byId("notesError").textContent = "";
+    const booking = state.bookings.find(b => b.id === id);
+    byId("notesBooking").textContent = booking ? `${booking.ticketNumber} · ${booking.eventTitle}` : "";
+    byId("notesList").textContent = "Загрузка заметок…";
     if (!byId("notesDialog").open) byId("notesDialog").showModal();
     visibility();
+    try {
+        await loadNotes();
+    } catch (ex) {
+        byId("notesList").textContent = "Историю заметок не удалось загрузить. Закройте окно и откройте его снова.";
+        byId("notesError").textContent = ex.message;
+    }
 }
 
 async function loadNotes() {
@@ -667,54 +706,83 @@ async function loadNotes() {
         noteRows
             .map(
                 (n) =>
-                    `<article class="row"><b>${n.pinned ? "📌 " : ""}${esc(n["authorName"])}</b><small> · ${esc(formatDate(n["updatedAt"]))}</small><p>${esc(n.body)}</p>${write() ? `<button data-note="${n.id}" data-kind="edit">Изменить</button><button data-note="${n.id}" data-kind="delete" class="secondary">Удалить</button>` : ""}</article>`,
+                    `<article class="row note${n.pinned ? " pinned" : ""}"><div class="note-meta"><b>${esc(n.authorName)}</b>${n.pinned ? '<span class="badge">Закреплена</span>' : ""}</div><small>Создана: ${esc(formatDate(n.createdAt))}${n.updatedAt !== n.createdAt ? ` · Изменена: ${esc(formatDate(n.updatedAt))}` : ""}</small><p class="note-body">${esc(n.body)}</p>${canEditNote(n) ? `<div class="note-actions"><button type="button" data-note="${n.id}" data-kind="edit">Изменить</button><button type="button" data-note="${n.id}" data-kind="pin" class="secondary">${n.pinned ? "Открепить" : "Закрепить"}</button><button type="button" data-note="${n.id}" data-kind="delete" class="secondary">Удалить</button></div>` : ""}</article>`,
             )
             .join("") || "<p>Заметок пока нет</p>";
 }
 
 byId("noteForm").onsubmit = async (e) => {
     e.preventDefault();
+    if (noteBusy) return;
+    const f = new FormData(e.target);
+    const body = String(f.get("body") || "").trim();
+    byId("notesError").textContent = "";
+    if (!body) {
+        byId("notesError").textContent = "Введите текст заметки.";
+        byId("noteBody").focus();
+        return;
+    }
+    notePending(true);
     try {
-        const f = new FormData(e.target);
-        await api("/bookings/" + noteBooking + "/notes", {
-            method: "POST",
-            body: {body: f.get("body"), pinned: f.has("pinned")},
+        await api("/bookings/" + noteBooking + "/notes" + (editingNote ? "/" + editingNote.id : ""), {
+            method: editingNote ? "PUT" : "POST",
+            body: {body, pinned: f.has("pinned"), version: editingNote?.version},
         });
-        e.target.reset();
+        resetNoteForm();
         await loadNotes();
     } catch (ex) {
-        message(ex.message);
+        byId("notesError").textContent = ex.message;
+    } finally {
+        notePending(false);
     }
 };
 byId("notesList").onclick = async (e) => {
     const b = e.target.closest("[data-note]");
-    if (!b) return;
+    if (!b || noteBusy) return;
     const n = noteRows.find((x) => x.id === b.dataset.note);
+    if (!n || !canEditNote(n)) return;
+    byId("notesError").textContent = "";
+    if (b.dataset.kind === "edit") {
+        editingNote = n;
+        byId("noteBody").value = n.body;
+        byId("notePinned").checked = n.pinned;
+        byId("noteFormTitle").textContent = "Изменение заметки";
+        byId("saveNote").textContent = "Сохранить изменения";
+        byId("cancelNote").hidden = false;
+        byId("noteBody").focus();
+        return;
+    }
+    if (b.dataset.kind === "delete" && !confirm("Удалить заметку?")) return;
+    if (editingNote?.id === n.id && b.dataset.kind === "pin") {
+        byId("notesError").textContent = "Завершите изменение этой заметки. Закрепление можно изменить в форме ниже.";
+        return;
+    }
+    notePending(true);
     try {
         if (b.dataset.kind === "delete") {
-            if (!confirm("Удалить заметку?")) return;
             await api("/bookings/" + noteBooking + "/notes/" + n.id, {
                 method: "DELETE",
             });
-            await loadNotes();
+            if (editingNote?.id === n.id) resetNoteForm();
         } else {
-            const text = prompt("Текст заметки", n.body);
-            if (text === null) return;
             await api("/bookings/" + noteBooking + "/notes/" + n.id, {
                 method: "PUT",
-                body: {
-                    body: text,
-                    pinned: confirm("Закрепить заметку?"),
-                    version: n.version,
-                },
+                body: {body: n.body, pinned: !n.pinned, version: n.version},
             });
-            await loadNotes();
         }
+        await loadNotes();
     } catch (ex) {
-        message(ex.message);
+        byId("notesError").textContent = ex.message;
+    } finally {
+        notePending(false);
     }
 };
+byId("cancelNote").onclick = () => {
+    resetNoteForm();
+    byId("notesError").textContent = "";
+};
 byId("closeNotes").onclick = () => byId("notesDialog").close();
+byId("notesDialog").addEventListener("cancel", e => { if (noteBusy) e.preventDefault(); });
 let users = [];
 
 async function loadUsers() {
@@ -794,9 +862,10 @@ byId("userRows").onclick = (e) => {
 };
 
 async function loadAudit() {
-    const q = new FormData(byId("auditSearch")).get("q");
+    const params = new URLSearchParams(new FormData(byId("auditSearch")));
+    params.set("page", String(state.auditPage));
     const data = await api(
-        "/admin/audit?page=" + state.auditPage + "&q=" + encodeURIComponent(String(q ?? "")),
+        "/admin/audit?" + params,
     );
     byId("auditRows").innerHTML = data.content
         .map(
