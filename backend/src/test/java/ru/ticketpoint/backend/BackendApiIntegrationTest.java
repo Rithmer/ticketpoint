@@ -73,6 +73,28 @@ class BackendApiIntegrationTest {
     private String adminToken, viewerToken, managerToken;
 
     @Test
+    void nativeAdminLoginGetsNoSwaggerCookie() throws Exception {
+        var u = new UserAccount();
+        u.setLogin("test-" + UUID.randomUUID().toString().substring(0, 16));
+        u.setName("Test native admin");
+        u.setRole("ADMIN");
+        u.setPasswordChangeRequired(false);
+        u.setPasswordHash(new PasswordHasher().hash("Integration-password-2026!"));
+        users.saveAndFlush(u);
+
+        var nativeBody = Map.of("login", u.getLogin(), "password", "Integration-password-2026!", "clientType", "NATIVE");
+        var webBody = Map.of("login", u.getLogin(), "password", "Integration-password-2026!");
+
+        mvc.perform(post("/api/auth/login").contentType("application/json").content(json.writeValueAsString(nativeBody)))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("Set-Cookie"))
+                .andExpect(jsonPath("$.refreshToken").isNotEmpty());
+        mvc.perform(post("/api/auth/login").contentType("application/json").content(json.writeValueAsString(webBody)))
+                .andExpect(status().isOk())
+                .andExpect(header().exists("Set-Cookie"));
+    }
+
+    @Test
     void jdbcRespectsDisabledEventsAndArchivesInsteadOfDeleting() throws Exception {
         var event = createEvent();
         bookingInput(event.get("id").asString());

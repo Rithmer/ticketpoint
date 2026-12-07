@@ -32,7 +32,8 @@ public class TokenAuthController {
     public Views.Tokens login(
             @Valid @RequestBody Requests.Login r, HttpServletResponse res) {
         var tokens = auth.login(r);
-        docsCookie(res, tokens);
+        if (!r.isNative()) docsCookie(res, tokens);
+
         return tokens;
     }
 

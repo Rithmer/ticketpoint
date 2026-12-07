@@ -14,10 +14,21 @@ public final class Requests {
     private Requests() {
     }
 
+    public enum ClientType {
+        WEB,
+        NATIVE
+    }
+
     public record Login(
-            @NotBlank @Size(max = 40) String login, @NotBlank @Size(max = 128) String password) {
+            @NotBlank @Size(max = 40) String login,
+            @NotBlank @Size(max = 128) String password,
+            ClientType clientType) {
         @JsonCreator
         public Login {
+        }
+
+        public boolean isNative() {
+            return clientType == ClientType.NATIVE;
         }
     }
 
