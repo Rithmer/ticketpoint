@@ -1,0 +1,13 @@
+<resources>
+    <color name="primary">#7AA2F7</color>
+    <color name="primary_dark">#5B86E5</color>
+    <color name="toolbar">#0B1626</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="background">#0F1A2A</color>
+    <color name="surface">#18263A</color>
+    <color name="text">#E6ECF5</color>
+    <color name="muted">#9AAAC0</color>
+    <color name="border">#2A3A52</color>
+    <color name="danger">#F07583</color>
+    <color name="badge">#24395C</color>
+</resources>

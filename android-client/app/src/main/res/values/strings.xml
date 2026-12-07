@@ -1,0 +1,92 @@
+<resources>
+    <string name="app_name">TicketPoint</string>
+    <string name="app_tagline">Бронирование билетов</string>
+    <string name="back">Назад</string>
+
+    <string name="login_field">Логин</string>
+    <string name="password">Пароль</string>
+    <string name="login">Войти</string>
+    <string name="login_progress">Входим…</string>
+
+    <string name="user_details">%1$s · %2$s</string>
+    <string name="analytics">Аналитика</string>
+    <string name="bookings">Бронирования</string>
+    <string name="bookings_archive">Архив бронирований</string>
+    <string name="events">Мероприятия</string>
+    <string name="users">Пользователи</string>
+    <string name="audit">Журнал аудита</string>
+    <string name="change_password">Сменить пароль</string>
+    <string name="logout">Выйти</string>
+
+    <string name="search">Найти</string>
+    <string name="search_bookings">Поиск и фильтр</string>
+    <string name="search_bookings_help">Например: концерт статус:оплачено vip:да приоритет:высокий метка:студент цена&gt;=5000</string>
+    <string name="empty_list">Ничего не найдено</string>
+    <string name="page_previous">Предыдущая страница</string>
+    <string name="page_next">Следующая страница</string>
+    <string name="page_info">Стр. %1$d из %2$d · всего %3$d</string>
+    <string name="selected_count">Выбрано: %1$d</string>
+    <string name="bulk_title">Действие для выбранных: %1$d</string>
+    <string name="import_done">Импортировано записей: %1$d</string>
+    <string name="import_errors">; ошибок: %1$d</string>
+    <string name="action_archive">Показывать архив</string>
+    <string name="action_bulk">Действие с выбранными</string>
+    <string name="action_import">Импорт CSV</string>
+    <string name="action_export">Экспорт CSV</string>
+
+    <string name="booking_new">Новое бронирование</string>
+    <string name="booking_edit">Изменение бронирования</string>
+    <string name="booking_ticket_line">Билет %1$s · %2$s</string>
+    <string name="booking_details">Мероприятие: %1$s\nПокупатель: %2$s\nЦена: %3$s\nVIP-обслуживание: %4$s\nПриоритет: %5$s\nМетки: %6$s\nОписание: %7$s\n\nСоздано: %8$s\nИзменено: %9$s</string>
+    <string name="booking_price">Цена билета: %1$s (задаётся мероприятием)</string>
+    <string name="booking_buyer">Покупатель: %1$s</string>
+    <string name="ticket_number">Номер билета (необязательно)</string>
+    <string name="ticket_number_help">Если оставить пустым, номер выдаст сервер</string>
+    <string name="customer">Покупатель</string>
+    <string name="event">Мероприятие</string>
+    <string name="status">Статус</string>
+    <string name="vip">VIP-обслуживание</string>
+    <string name="description">Описание</string>
+    <string name="tags">Метки через запятую</string>
+    <string name="save">Сохранить</string>
+    <string name="edit">Изменить</string>
+    <string name="archive">В архив</string>
+    <string name="restore">Восстановить</string>
+    <string name="delete_permanently">Удалить навсегда</string>
+    <string name="add_booking">Новое бронирование</string>
+    <string name="selected_for_bulk">Выбрать для массовой операции</string>
+
+    <string name="notes">Заметки</string>
+    <string name="notes_empty">Заметок пока нет</string>
+    <string name="add_note">Добавить заметку</string>
+    <string name="note_text">Текст заметки</string>
+    <string name="note_pinned">Закрепить вверху списка</string>
+    <string name="pinned">Закреплена</string>
+
+    <string name="events_search_hint">Название или площадка</string>
+    <string name="event_new">Новое мероприятие</string>
+    <string name="event_edit">Изменение мероприятия</string>
+    <string name="event_title">Название</string>
+    <string name="event_venue">Площадка</string>
+    <string name="event_starts_at">Начало, например 05.12.2026 19:00</string>
+    <string name="event_price">Цена билета, ₽</string>
+    <string name="event_active">Открыто для бронирования</string>
+
+    <string name="users_search_hint">Логин или имя</string>
+    <string name="user_new">Новый пользователь</string>
+    <string name="user_edit">Изменение пользователя</string>
+    <string name="user_login">Логин</string>
+    <string name="user_name">Имя</string>
+    <string name="user_role">Роль</string>
+    <string name="user_enabled">Учётная запись включена</string>
+    <string name="temporary_password">Временный пароль</string>
+    <string name="temporary_password_repeat">Повторите пароль</string>
+    <string name="tag">Метка</string>
+
+    <string name="audit_search_hint">Событие, пользователь или код запроса</string>
+
+    <string name="current_password">Текущий пароль</string>
+    <string name="new_password">Новый пароль</string>
+    <string name="repeat_password">Повторите новый пароль</string>
+    <string name="password_rules">От 8 до 128 символов, не только пробелы.</string>
+</resources>

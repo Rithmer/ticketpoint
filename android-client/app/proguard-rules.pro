@@ -1,0 +1,4 @@
+-keep class ru.ticketpoint.android.model.** { *; }
+-keepattributes Signature
+-keepattributes *Annotation*
+-dontwarn javax.annotation.**
