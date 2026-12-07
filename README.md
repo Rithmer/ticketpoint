@@ -1,8 +1,8 @@
 # TicketPoint
 
-TicketPoint — система управления билетными бронированиями. Она объединяет веб-приложение и настольный клиент: сотрудники ведут мероприятия, клиентов и заявки, а покупатели следят за своими билетами.
+TicketPoint — система управления билетными бронированиями. Она объединяет веб-приложение, настольный клиент и Android-приложение: сотрудники ведут мероприятия, клиентов и заявки, а покупатели следят за своими билетами.
 
-Веб-клиент и JavaFX-приложение работают с одной базой PostgreSQL. Веб-клиент обращается к ней через REST API, а настольное приложение подключается напрямую через JDBC.
+Все клиенты работают с одной базой PostgreSQL. Веб-клиент и Android-приложение обращаются к ней через REST API, а настольное приложение подключается напрямую через JDBC.
 
 ## Возможности
 
@@ -22,6 +22,7 @@ TicketPoint — система управления билетными брон�
 | Backend и API | Java 21, Spring Boot, Spring Data JPA, Spring Security, Flyway |
 | Веб-клиент | HTML, CSS, JavaScript |
 | Настольный клиент | JavaFX, FXML, JDBC |
+| Android-клиент | Java 17, Retrofit, OkHttp, Material Components, Android Keystore |
 | Хранение данных | PostgreSQL 17 |
 | Сборка и запуск | Maven Wrapper, Docker Compose |
 
@@ -124,6 +125,23 @@ powershell -ExecutionPolicy Bypass -File .\run.ps1
 
 Используйте ту же учётную запись, что и в веб-клиенте. JavaFX-клиент подключается к PostgreSQL напрямую, поэтому при необходимости настройки подключения задаются через `.env`.
 
+### 4. Запустите Android-клиент (по желанию)
+
+Нужны Android Studio с Android SDK (compileSdk 37) и эмулятор. Backend из шага 2 должен быть запущен: проверьте, что [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health) отвечает `{"status":"UP"}`.
+
+1. В Android Studio откройте каталог `android-client` и дождитесь окончания Gradle Sync.
+2. Запустите эмулятор и конфигурацию `app`.
+3. Войдите под учётной записью из `.env` или демо-режима.
+
+Debug-сборка обращается к `http://10.0.2.2:8080/api/`: в эмуляторе это адрес компьютера. Для физического устройства выполните `adb reverse tcp:8080 tcp:8080` и соберите приложение с другим адресом:
+
+```bash
+cd android-client
+./gradlew assembleDebug -PTICKETPOINT_DEBUG_API_URL=http://127.0.0.1:8080/api/
+```
+
+APK появится в `android-client/app/build/outputs/apk/debug/`. Unit-тесты клиента: `./gradlew testDebugUnitTest`. Release-сборка принимает только HTTPS-адрес: `-PTICKETPOINT_API_URL=https://…/api/`.
+
 ## Сборка и запуск
 
 Собрать все модули:
@@ -154,18 +172,20 @@ PostgreSQL хранит данные в Docker volume `ticketpoint_data`. Ком
 core/             Общие модели, бизнес-логика, JDBC-репозитории и консольный клиент
 javafx-client/    Настольный интерфейс на JavaFX
 backend/          Spring Boot REST API и встроенный веб-клиент
+android-client/   Android-приложение на Java, отдельный Gradle-проект
 db/               SQL-схема, начальные данные и миграции
 ```
 
 ## Архитектура
 
 ```text
-Веб-браузер ── REST API ── Spring Boot / JPA ──┐
-                                               ├── PostgreSQL
-JavaFX ───────────── JDBC ──────────────────────┘
+Веб-браузер ─┐
+             ├── REST API ── Spring Boot / JPA ──┐
+Android ─────┘                                   ├── PostgreSQL
+JavaFX ───────────── JDBC ───────────────────────┘
 ```
 
-Backend использует JWT-аутентификацию и разграничивает операции по ролям. Изменения доступны веб-клиенту и JavaFX после обновления данных. Схему базы обновляет Flyway.
+Backend использует JWT-аутентификацию и разграничивает операции по ролям. Android-клиент держит access JWT только в памяти, а refresh-токен хранит зашифрованным ключом из Android Keystore. Изменения доступны веб-клиенту и JavaFX после обновления данных. Схему базы обновляет Flyway.
 
 ## Настройки
 
